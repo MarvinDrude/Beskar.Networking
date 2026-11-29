@@ -156,6 +156,23 @@ internal sealed class SentPacketLedger
       }
    }
 
+   public bool TryMarkCountedAsLost(uint packetSeq)
+   {
+      if (packetSeq == 0)
+      {
+         return false;
+      }
+
+      var entry = _entries[(int)(packetSeq & (Capacity - 1))];
+      if (!entry.Occupied || entry.PacketSeq != packetSeq || entry.Acked || entry.CountedAsLost)
+      {
+         return false;
+      }
+
+      entry.CountedAsLost = true;
+      return true;
+   }
+
    public void DetectLossesAndFastRetransmits(
       uint latestSentPacketSeq,
       long nowTimestamp,

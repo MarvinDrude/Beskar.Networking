@@ -588,7 +588,7 @@ public sealed class DatagramPeer : IDisposable
                _scratchLedgerMessages.Clear();
                _scratchUnreliableDeliveries.Clear();
                var bodyOffset = 0;
-               var rtoLossRecordedForDatagram = false;
+               var outgoingPacketSeq = _nextPacketSeq;
 
                foreach (var ch in _priorityChannels)
                {
@@ -605,7 +605,8 @@ public sealed class DatagramPeer : IDisposable
                      _rtt,
                      _scratchLedgerMessages,
                      _scratchUnreliableDeliveries,
-                     ref rtoLossRecordedForDatagram,
+                     outgoingPacketSeq,
+                     _ledger,
                      out var maxRetriesExceeded);
 
                   if (maxRetriesExceeded)
