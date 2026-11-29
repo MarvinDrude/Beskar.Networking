@@ -351,7 +351,7 @@ public class HardeningAndEdgeCaseTests
       client.Start();
 
       var ct = client.ConnectAsync(serverEp);
-      for (var i = 0; i < 20 && !ct.IsCompleted; i++)
+      for (var i = 0; i < 20 && client.PeerCount == 0; i++)
       {
          client.Tick(); hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(15));
          server.Tick(); hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(15));
@@ -456,7 +456,7 @@ public class HardeningAndEdgeCaseTests
       client.Start();
 
       var ct = client.ConnectAsync(serverEp);
-      for (var i = 0; i < 20 && !ct.IsCompleted; i++)
+      for (var i = 0; i < 20 && client.PeerCount == 0; i++)
       {
          client.Tick(); hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(15));
          server.Tick(); hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(15));
@@ -668,7 +668,7 @@ public class HardeningAndEdgeCaseTests
       client.Start();
 
       var ct = client.ConnectAsync(serverEp);
-      for (var i = 0; i < 20 && !ct.IsCompleted; i++)
+      for (var i = 0; i < 20 && client.PeerCount == 0; i++)
       {
          client.Tick(); hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(15));
          server.Tick(); hub.AdvanceAndDeliver(TimeSpan.FromMilliseconds(15));

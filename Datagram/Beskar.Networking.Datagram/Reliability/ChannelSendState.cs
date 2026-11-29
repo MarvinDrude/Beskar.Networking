@@ -24,6 +24,7 @@ internal sealed class ChannelSendState : IDisposable
       public bool IsFragment;
       public long EnqueuedTimestamp;
       public long NextRetransmitTimestamp;
+      public uint LastPacketSeq;
       public int RetryCount;
       public bool NeedsFastRetransmit;
       public bool HasDeliveryToken;
@@ -232,7 +233,8 @@ internal sealed class ChannelSendState : IDisposable
       RttEstimator rtt,
       List<SentMessageRef> ledgerMessages,
       List<SentUnreliableDeliveryRef> ledgerUnreliableDeliveries,
-      ref bool rtoLossRecordedForDatagram,
+      uint outgoingPacketSeq,
+      SentPacketLedger ledger,
       out bool maxRetriesExceeded)
    {
       maxRetriesExceeded = false;
@@ -272,13 +274,13 @@ internal sealed class ChannelSendState : IDisposable
             WriteEntry(bodyDest[bodyOffset..], entry);
             bodyOffset += encodedSize;
 
-            if (!entry.NeedsFastRetransmit && !rtoLossRecordedForDatagram)
+            if (!entry.NeedsFastRetransmit && ledger.TryMarkCountedAsLost(entry.LastPacketSeq))
             {
                rtt.RecordPacketLost(nowTimestamp, timeProvider);
-               rtoLossRecordedForDatagram = true;
             }
 
             entry.NeedsFastRetransmit = false;
+            entry.LastPacketSeq = outgoingPacketSeq;
             entry.RetryCount++;
 
             var backoffShift = Math.Min(entry.RetryCount, 4);
@@ -322,6 +324,7 @@ internal sealed class ChannelSendState : IDisposable
          if (_isReliable)
          {
             _nextToFlySeq = (ushort)(next.ChannelSeq + 1);
+            next.LastPacketSeq = outgoingPacketSeq;
             next.NextRetransmitTimestamp = nowTimestamp + baseRtoTicks;
             _inFlightSlots[next.ChannelSeq & _slotMask] = next;
             _inFlightOrder.Add(next.ChannelSeq);
